@@ -24,11 +24,28 @@ namespace StudentBazaar.Web.Models
 
         public ApplicationUser? Owner { get; set; }
 
+        // SellerId as string for filtering products by seller
+        [MaxLength(450)]
+        public string? SellerId { get; set; }
+
+        // ==========================
+        // 🔹 Admin Management
+        // ==========================
+        public bool IsApproved { get; set; } = false;
+
+        public DateTime? ApprovedAt { get; set; }
+
+        public bool IsSold { get; set; } = false;
+
+        public bool IsFeatured { get; set; } = false;
+
         [ForeignKey(nameof(CategoryId))]
         public ProductCategory? Category { get; set; } 
 
         public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
         public ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public ICollection<Rating> Ratings { get; set; } = new List<Rating>();
+        public ICollection<Cart> Carts { get; set; } = new List<Cart>();
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

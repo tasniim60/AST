@@ -85,6 +85,14 @@ namespace StudentBazaar.Web.Repositories
         }
 
         // ============================
+        //         UPDATE
+        // ============================
+        public void Update(T entity)
+        {
+            dbSet.Update(entity);
+        }
+
+        // ============================
         //         SAVE
         // ============================
         public async Task SaveAsync()

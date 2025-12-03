@@ -17,7 +17,8 @@
         Confirmed,
         Shipped,
         Delivered,
-        Cancelled
+        Cancelled,
+             Completed
     }
 
     public enum paymentMethod

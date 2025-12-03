@@ -29,8 +29,17 @@ namespace StudentBazaar.Web.Data
         public DbSet<Rating> Ratings { get; set; }
         // E-commerce flow
         public DbSet<ShoppingCartItem> ShoppingCartItems { get; set; } // إضافة: سلة التسوق
+        public DbSet<Cart> Carts { get; set; } // Cart entity
+        public DbSet<OrderItem> OrderItems { get; set; } // Order items
                                                                        // This section defines the Fluent API configuration 
         public DbSet<ChatMessage> ChatMessages { get; set; }
+
+        // Admin & Management
+        public DbSet<Report> Reports { get; set; }
+        public DbSet<StudentVerification> StudentVerifications { get; set; }
+        public DbSet<ActivityLog> ActivityLogs { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Transaction> Transactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,6 +48,13 @@ namespace StudentBazaar.Web.Data
             // ==========================================
             // 🎓 العلاقات الأكاديمية (University / College / Major / StudyYear)
             // ==========================================
+
+            modelBuilder.Entity<ChatMessage>()
+    .HasOne(m => m.Product)
+    .WithMany()
+    .HasForeignKey(m => m.ProductId)
+    .OnDelete(DeleteBehavior.Cascade);
+
 
             // University → Colleges (Cascade) / Users (Restrict)
             modelBuilder.Entity<University>()
@@ -110,12 +126,13 @@ namespace StudentBazaar.Web.Data
                 .HasForeignKey(o => o.ListingId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Listing → ShoppingCartItems (Restrict)
-            modelBuilder.Entity<Listing>()
-                .HasMany(l => l.ShoppingCartItems)
-                .WithOne(sci => sci.Listing)
-                .HasForeignKey(sci => sci.ListingId)
-                .OnDelete(DeleteBehavior.Restrict); // منع حذف إعلان في سلة تسوق
+            // ShoppingCartItem → Listing (Cascade Delete)
+            // Explicitly configure from ShoppingCartItem side to ensure CASCADE delete
+            modelBuilder.Entity<ShoppingCartItem>()
+                .HasOne(i => i.Listing)
+                .WithMany(l => l.ShoppingCartItems)
+                .HasForeignKey(i => i.ListingId)
+                .OnDelete(DeleteBehavior.Cascade); // حذف عناصر السلة تلقائياً عند حذف Listing
 
             // ==========================================
             // 👤 علاقات المستخدم (User) مع باقي الكيانات
@@ -155,6 +172,34 @@ namespace StudentBazaar.Web.Data
                 .WithOne(sci => sci.User)
                 .HasForeignKey(sci => sci.UserId)
                 .OnDelete(DeleteBehavior.Cascade); // حذف محتوى السلة لو المستخدم اتحذف
+
+            // User → Carts (Cascade)
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany<Cart>()
+                .WithOne(c => c.User)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Product → Carts (Restrict)
+            modelBuilder.Entity<Product>()
+                .HasMany<Cart>()
+                .WithOne(c => c.Product)
+                .HasForeignKey(c => c.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Order → OrderItems (Cascade)
+            modelBuilder.Entity<Order>()
+                .HasMany(o => o.OrderItems)
+                .WithOne(oi => oi.Order)
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Product → OrderItems (Restrict)
+            modelBuilder.Entity<Product>()
+                .HasMany<OrderItem>()
+                .WithOne(oi => oi.Product)
+                .HasForeignKey(oi => oi.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // ==========================================
             // 🚚 علاقات الشحن (Order / Shipment)
@@ -204,6 +249,52 @@ namespace StudentBazaar.Web.Data
                 .WithMany(u => u.MessagesReceived)
                 .HasForeignKey(m => m.ReceiverId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ==========================================
+            // 🔹 Admin & Management Relationships
+            // ==========================================
+
+            // User → Reports (Reporter)
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.ReportsSubmitted)
+                .WithOne(r => r.Reporter)
+                .HasForeignKey(r => r.ReporterId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User → Reports (ResolvedBy)
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.ReportsResolved)
+                .WithOne(r => r.ResolvedBy)
+                .HasForeignKey(r => r.ResolvedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User → StudentVerifications
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.Verifications)
+                .WithOne(v => v.User)
+                .HasForeignKey(v => v.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User → ActivityLogs
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.ActivityLogs)
+                .WithOne(a => a.User)
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User → Notifications
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.Notifications)
+                .WithOne(n => n.User)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Order → Transactions
+            modelBuilder.Entity<Order>()
+                .HasMany(o => o.Transactions)
+                .WithOne(t => t.Order)
+                .HasForeignKey(t => t.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
 
         }
 

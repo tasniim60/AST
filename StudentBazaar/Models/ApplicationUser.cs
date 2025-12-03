@@ -18,6 +18,26 @@ namespace StudentBazaar.Web.Models
         [PersonalData]
         public string Address { get; set; } = string.Empty;
 
+        [MaxLength(500)]
+        [PersonalData]
+        public string? ProfilePictureUrl { get; set; }
+
+        // ==========================
+        // 🔹 Admin & Verification
+        // ==========================
+        public int TrustScore { get; set; } = 0;
+
+        public bool IsVerified { get; set; } = false;
+
+        public bool IsSuspended { get; set; } = false;
+
+        public DateTime? SuspendedUntil { get; set; }
+
+        // ==========================
+        // 🔹 Timestamps
+        // ==========================
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         // ==========================
         // 🔹 University & College (Optional for Admin)
         // ==========================
@@ -43,6 +63,13 @@ namespace StudentBazaar.Web.Models
 
         public ICollection<ChatMessage> MessagesSent { get; set; } = new List<ChatMessage>();
         public ICollection<ChatMessage> MessagesReceived { get; set; } = new List<ChatMessage>();
+        public ICollection<Cart> Carts { get; set; } = new List<Cart>();
 
+        // Admin & Management
+        public ICollection<Report> ReportsSubmitted { get; set; } = new List<Report>();
+        public ICollection<Report> ReportsResolved { get; set; } = new List<Report>();
+        public ICollection<StudentVerification> Verifications { get; set; } = new List<StudentVerification>();
+        public ICollection<ActivityLog> ActivityLogs { get; set; } = new List<ActivityLog>();
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     }
 }

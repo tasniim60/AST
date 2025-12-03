@@ -19,8 +19,10 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     {
         return await _context.Orders
             .Include(o => o.Buyer)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
             .Include(o => o.Listing)
-                .ThenInclude(l => l.Product)
+                .ThenInclude(l => l != null ? l.Product : null)
             .Where(o => o.BuyerId == userId)
             .ToListAsync();
     }

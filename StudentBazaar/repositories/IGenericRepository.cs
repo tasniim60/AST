@@ -23,6 +23,9 @@ namespace StudentBazaar.Web.Repositories
         // ✅ Remove multiple entities
         void RemoveRange(IEnumerable<T> entities);
 
+        // ✅ Update entity
+        void Update(T entity);
+
         // ✅ Save changes
         Task SaveAsync();
     }

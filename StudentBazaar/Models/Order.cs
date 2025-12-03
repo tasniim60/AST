@@ -2,9 +2,8 @@ namespace StudentBazaar.Web.Models
 {
     public class Order : BaseEntity
     {
-        [Required]
-        public int ListingId { get; set; } // FK
-        public virtual Listing Listing { get; set; } = null!;
+        public int? ListingId { get; set; } // FK (nullable to support Cart->Product flow)
+        public virtual Listing? Listing { get; set; }
 
         [Required]
         public int BuyerId { get; set; } // FK
@@ -33,5 +32,11 @@ namespace StudentBazaar.Web.Models
 
         // 🚚 Relationships (1:1)
         public virtual Shipment? Shipment { get; set; }
+
+        // Order Items (1:Many)
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+        // Transactions (1:Many)
+        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     }
 }
